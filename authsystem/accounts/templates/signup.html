@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Sign Up</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <select name="group" required>
+                <option value="" disabled selected>Select your SIG</option>
+                <option value="SIG-1">SIG-1</option>
+                <option value="SIG-2">SIG-2</option>
+                <option value="SIG-3">SIG-3</option>
+            </select>
+            <div class="captcha-container">
+                {{ form.captcha }}
+            </div>
+            <button type="submit">Sign Up</button>
+        </form>
+        <p>Already have an account? <a href="{% url 'signin' %}">Login here</a></p>
+    </div>
+</body>
+</html>

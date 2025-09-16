@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Documents</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>{{ request.user.group }}</h3>
+            </div>
+            <ul class="nav-links">
+                {% if features.has_records %}
+                <li class="nav-item">
+                    <a href="{% url 'records' %}" class="nav-link {% if active_page == 'records' %}active{% endif %}">
+                        <i class="fas fa-clipboard-list"></i>
+                        Records
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if features.has_agenda %}
+                <li class="nav-item">
+                    <a href="{% url 'agenda' %}" class="nav-link {% if active_page == 'agenda' %}active{% endif %}">
+                        <i class="fas fa-calendar-alt"></i>
+                        Agenda
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if features.has_documents %}
+                <li class="nav-item">
+                    <a href="{% url 'documents' %}" class="nav-link {% if active_page == 'documents' %}active{% endif %}">
+                        <i class="fas fa-file-alt"></i>
+                        Documents
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="welcome-text">
+                    Documents Management 📑
+                </div>
+                <a href="{% url 'logout' %}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            
+            <div class="content">
+                <div class="upload-section">
+                    <h2><i class="fas fa-upload"></i> Upload Document</h2>
+                    <form method="post" enctype="multipart/form-data" action="{% url 'upload_document' %}" class="upload-form">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload
+                        </button>
+                    </form>
+                </div>
+
+                <div class="documents-list">
+                    <h2><i class="fas fa-folder-open"></i> Your Documents</h2>
+                    {% if documents %}
+                        <div class="documents-grid">
+                            {% for document in documents %}
+                                <div class="document-card">
+                                    <div class="document-icon">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <div class="document-info">
+                                        <h3>{{ document.file.name|truncatechars:20 }}</h3>
+                                        <p class="upload-date">Uploaded: {{ document.uploaded_at|date:"M d, Y" }}</p>
+                                        <span class="status-badge {% if document.status == 'verified' %}verified{% elif document.status == 'pending' %}pending{% else %}in-progress{% endif %}">
+                                            {% if document.status == 'verified' %}
+                                                <i class="fas fa-check-circle"></i>
+                                            {% elif document.status == 'pending' %}
+                                                <i class="fas fa-clock"></i>
+                                            {% else %}
+                                                <i class="fas fa-spinner fa-spin"></i>
+                                            {% endif %}
+                                            {{ document.status|title }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-documents">
+                            <i class="fas fa-folder-open fa-3x"></i>
+                            <p>No documents uploaded yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

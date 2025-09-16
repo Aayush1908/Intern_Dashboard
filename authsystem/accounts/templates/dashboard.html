@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>{{ request.user.group }}</h3>
+            </div>
+            <ul class="nav-links">
+                {% if features.has_records %}
+                <li class="nav-item">
+                    <a href="{% url 'records' %}" class="nav-link {% if active_page == 'records' %}active{% endif %}">
+                        <i class="fas fa-clipboard-list"></i>
+                        Records
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if features.has_agenda %}
+                <li class="nav-item">
+                    <a href="{% url 'agenda' %}" class="nav-link {% if active_page == 'agenda' %}active{% endif %}">
+                        <i class="fas fa-calendar-alt"></i>
+                        Agenda
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% if features.has_documents %}
+                <li class="nav-item">
+                    <a href="{% url 'documents' %}" class="nav-link {% if active_page == 'documents' %}active{% endif %}">
+                        <i class="fas fa-file-alt"></i>
+                        Documents
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+        
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="welcome-text">
+                    Welcome, {{ request.user.username }} 🚀
+                </div>
+                <a href="{% url 'logout' %}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            
+            <div class="content">
+                {% block content %}
+                <h2>Dashboard Home</h2>
+                <p>Select an option from the sidebar to get started.</p>
+                {% endblock %}
+            </div>
+
+            <!-- Add this inside your main-content div -->
+            <div class="documents-section">
+                <h3>Your Documents</h3>
+                {% if documents %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Document Name</th>
+                                    <th>Upload Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                <tr>
+                                    <td>{{ doc.file.name }}</td>
+                                    <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge {% if doc.status == 'verified' %}bg-success
+                                                       {% elif doc.status == 'pending' %}bg-warning
+                                                       {% else %}bg-info{% endif %}">
+                                            {{ doc.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if doc.status == 'pending' and request.user.is_staff %}
+                                            <a href="{% url 'verify_document' doc.id %}" class="btn btn-sm btn-success">
+                                                Verify
+                                            </a>
+                                        {% endif %}
+                                        <a href="{{ doc.file.url }}" class="btn btn-sm btn-primary" download>
+                                            Download
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No documents uploaded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

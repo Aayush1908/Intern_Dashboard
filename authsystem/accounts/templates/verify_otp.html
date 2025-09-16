@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Verify OTP</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Verify OTP</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="otp" placeholder="Enter OTP sent to your email" required maxlength="6">
+            <button type="submit">Verify OTP</button>
+        </form>
+        <p>Didn't receive OTP? <a href="{% url 'forgot_password' %}">Resend</a></p>
+    </div>
+</body>
+</html>
